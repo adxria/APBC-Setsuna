@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>APBC Setsuna</title>
+    <link rel="stylesheet" href="css/panel.css">
+  </head>
+  <body>
+    <main id="box">
+      <section>
+        <header>
+          <h2>Textures</h2>
+          <button type="button" id="read">Read layers</button>
+        </header>
+        <p id="source" class="hint">Select texture layers, or select nothing to use the whole composition.</p>
+        <ul id="layers"></ul>
+      </section>
+
+      <form id="room">
+        <h2>Room</h2>
+        <div class="row">
+          <span id="wallsLabel">Walls</span>
+          <div class="segments" role="radiogroup" aria-labelledby="wallsLabel">
+            <label title="Back, left and right"><input type="radio" name="walls" value="3" checked><span>3</span></label>
+            <label title="Back, left, right and one behind the camera"><input type="radio" name="walls" value="4"><span>4</span></label>
+          </div>
+        </div>
+        <label class="row">Focal length <span class="field"><input id="focal" type="number" min="1" max="1000" step="any" value="35" required><i>mm</i></span></label>
+        <label class="row">Width <span class="field"><input id="width" type="number" min="1" step="any" required disabled><i>px</i></span></label>
+        <label class="row">Height <span class="field"><input id="height" type="number" min="1" step="any" required disabled><i>px</i></span></label>
+        <label class="row">Depth <span class="field"><input id="depth" type="number" min="1" step="any" required disabled><i>px</i></span></label>
+        <button type="button" id="match" class="quiet" title="Set the size at which the room fills the frame" disabled>Match frame</button>
+      </form>
+
+      <footer>
+        <p id="notes" class="hint"></p>
+        <button type="submit" form="room" id="build" class="primary" disabled>Build box</button>
+        <p id="status" role="status"></p>
+      </footer>
+    </main>
+
+    <script src="js/host.js"></script>
+    <script src="js/box/words.js"></script>
+    <script src="js/box/names.js"></script>
+    <script src="js/box/roles.js"></script>
+    <script src="js/box/geometry.js"></script>
+    <script src="js/box/surfaces.js"></script>
+    <script src="js/box/view.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

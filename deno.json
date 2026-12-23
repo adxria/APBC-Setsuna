@@ -1,0 +1,8 @@
+{
+  "imports": { "@std/assert": "jsr:@std/assert@1.0.13" },
+  "tasks": {
+    "check": "deno fmt --check && deno lint && deno test"
+  },
+  "fmt": { "lineWidth": 120, "include": ["extension/js/", "tests/"] },
+  "lint": { "include": ["extension/js/", "tests/"] }
+}
