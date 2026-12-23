@@ -203,6 +203,16 @@ form {
   user-select: text;
 }
 
+/* Values that can be dragged look and feel like the ones in After Effects. */
+[data-scrub]:enabled:not(:focus) {
+  color: var(--accent);
+  cursor: ew-resize;
+}
+
+.scrubbing * {
+  cursor: ew-resize !important;
+}
+
 .field input::-webkit-inner-spin-button {
   display: none;
 }

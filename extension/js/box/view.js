@@ -1,13 +1,13 @@
 // Box Builder: assign roles to texture layers, size the room, build it.
 (() => {
   const Setsuna = (globalThis.Setsuna ??= {});
-  const { host, roles, geometry, surfaces } = Setsuna;
+  const { host, scrub, roles, geometry, surfaces } = Setsuna;
   const SIZES = ["width", "height", "depth"];
   const $ = (id) => document.getElementById(id);
 
   let comp = null;
   let layers = [];
-  // Sizes follow the frame until one is typed in.
+  // Sizes changed by hand. The others follow the frame.
   const edited = new Set();
 
   const wallCount = () => Number(document.querySelector("[name=walls]:checked").value);
@@ -152,8 +152,15 @@
     $("add").addEventListener("click", guard(add));
     $("clear").addEventListener("click", clear);
     $("room").addEventListener("submit", guard(build));
+    for (const id of ["focal", ...SIZES]) scrub.attach($(id));
     $("focal").addEventListener("input", fillSizes);
-    for (const side of SIZES) $(side).addEventListener("input", () => edited.add(side));
+    for (const side of SIZES) {
+      $(side).addEventListener("input", () => {
+        const matching = geometry.matchFrame(comp, focalLength(), wallCount())[side];
+        if ($(side).valueAsNumber === matching) edited.delete(side);
+        else edited.add(side);
+      });
+    }
     for (const radio of document.getElementsByName("walls")) {
       radio.addEventListener("change", () => {
         fillSizes();

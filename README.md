@@ -24,7 +24,9 @@ stays adjustable afterwards.
 3. Choose three walls (back, left, right) or four, which adds one behind the
    camera.
 4. Set the focal length. The room is sized so that its opening fills the frame;
-   type other sizes if you like, or choose **Match frame** to go back.
+   change the sizes if you like, or choose **Match frame** to go back. Numbers
+   work as in After Effects: drag to change them, with Shift for bigger steps and
+   Ctrl for finer ones, or click to type.
 5. Choose **Build box**.
 
 A single undo removes the whole room. Your original layers stay in the
