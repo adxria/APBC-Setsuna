@@ -2,8 +2,8 @@
 $ErrorActionPreference = 'Stop'
 
 $target = Join-Path $env:APPDATA 'Adobe\CEP\extensions\com.apbc.setsuna'
-if (Test-Path $target) {
-    Remove-Item $target -Recurse -Force
+if (Test-Path -LiteralPath $target) {
+    Remove-Item -LiteralPath $target -Recurse -Force
     Write-Host 'Removed. Rooms you built keep working.'
 } else {
     Write-Host 'Setsuna is not installed.'
