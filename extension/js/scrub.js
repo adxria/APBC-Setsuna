@@ -9,11 +9,6 @@
 
   const speed = ({ shiftKey, ctrlKey }) => (shiftKey ? 10 : ctrlKey ? 0.1 : 1);
 
-  // Keeps the value inside its limits and drops floating point noise.
-  function tidy(value, { min, max }) {
-    return Number(Math.min(max, Math.max(min, value)).toFixed(2));
-  }
-
   function attach(input) {
     const perPixel = Number(input.dataset.scrub);
     const limits = {
@@ -39,23 +34,22 @@
       if (event.button !== 0 || editing()) return;
       document.activeElement?.blur();
       input.setPointerCapture(event.pointerId);
-      drag = { x: event.clientX, travelled: 0, moving: false, value: input.valueAsNumber || 0 };
+      drag = { x: event.clientX, moving: false, value: input.valueAsNumber || 0 };
     });
 
     input.addEventListener("pointermove", (event) => {
       if (!drag) return;
       const distance = event.clientX - drag.x;
+      if (!drag.moving && Math.abs(distance) < THRESHOLD) return;
       drag.x = event.clientX;
       if (!drag.moving) {
-        drag.travelled += distance;
-        if (Math.abs(drag.travelled) < THRESHOLD) return;
         drag.moving = true;
         document.documentElement.classList.add("scrubbing");
         return;
       }
-      // Kept unrounded, so that slow drags add up.
+      // Kept unrounded, so that slow drags add up. Only the field is rounded.
       drag.value = Math.min(limits.max, Math.max(limits.min, drag.value + distance * perPixel * speed(event)));
-      set(tidy(drag.value, limits));
+      set(Number(drag.value.toFixed(2)));
     });
 
     const end = (event) => {

@@ -3,11 +3,9 @@
 $.global.SETSUNA = { commands: {} };
 
 (function (S) {
-    var ESCAPES = { "\"": "\\\"", "\\": "\\\\", "\n": "\\n", "\r": "\\r", "\t": "\\t" };
-
     function quote(text) {
         return "\"" + text.replace(/["\\\x00-\x1f\x7f-\uffff]/g, function (c) {
-            return ESCAPES[c] || "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4);
+            return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4);
         }) + "\"";
     }
 

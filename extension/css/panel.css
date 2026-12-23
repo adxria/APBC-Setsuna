@@ -10,6 +10,7 @@
   --accent: #4b9cf5;
   --on-accent: #08182b;
   --error: #ff8f80;
+  --control: 104px;
 }
 
 :root[data-theme="light"] {
@@ -70,7 +71,8 @@ p {
 }
 
 .hint:empty,
-#status:empty {
+#status:empty,
+#layers:empty {
   display: none;
 }
 
@@ -103,7 +105,8 @@ input:disabled {
   opacity: 0.45;
 }
 
-:focus-visible {
+:focus-visible,
+.segments :focus-visible + span {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -134,10 +137,6 @@ input:disabled {
   list-style: none;
 }
 
-#layers:empty {
-  display: none;
-}
-
 #layers li {
   display: flex;
   gap: 4px;
@@ -147,7 +146,7 @@ input:disabled {
   display: grid;
   flex: 1;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) 104px;
+  grid-template-columns: minmax(0, 1fr) var(--control);
   align-items: center;
   gap: 8px;
 }
@@ -197,7 +196,7 @@ form {
 }
 
 .field input {
-  width: 104px;
+  width: var(--control);
   padding: 0 28px 0 8px;
   font-variant-numeric: tabular-nums;
   user-select: text;
@@ -232,7 +231,7 @@ input:invalid {
 
 .segments {
   display: flex;
-  width: 104px;
+  width: var(--control);
 }
 
 .segments label {
@@ -266,11 +265,6 @@ input:invalid {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
-}
-
-.segments :focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 footer {

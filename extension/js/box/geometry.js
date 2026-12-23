@@ -36,5 +36,5 @@
     };
   }
 
-  Setsuna.geometry = { zoom, matchFrame, layout };
+  Setsuna.geometry = { matchFrame, layout };
 })();

@@ -40,16 +40,22 @@
     return { surfaces, missing, conflicts };
   }
 
+  // Brings listed layers up to date with what was just read. Roles stay.
+  function update(listed, read) {
+    const latest = new Map(read.map((layer) => [layer.id, layer]));
+    return listed.map((layer) => ({ ...layer, ...latest.get(layer.id) }));
+  }
+
   // Adds selected layers to the ones already listed, which keep their roles.
   function merge(listed, selected) {
     const known = new Set(listed.map(({ id }) => id));
     const added = selected
       .filter(({ id }) => !known.has(id))
       .map((layer) => ({ ...layer, role: Setsuna.names.guess(layer.name) }));
-    return [...listed, ...added];
+    return [...update(listed, selected), ...added];
   }
 
   const label = (id) => ROLES.find((role) => role.id === id).label;
 
-  Setsuna.roles = { ROLES, resolve, merge, label };
+  Setsuna.roles = { ROLES, resolve, update, merge, label };
 })();

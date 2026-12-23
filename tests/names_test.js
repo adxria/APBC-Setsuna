@@ -34,8 +34,8 @@ const EXPECTED = {
     "Стены",
     "обои цветы",
   ],
-  back: ["back", "BackWall", "wall_back", "backwall", "BGWall back", "Задняя стена"],
-  left: ["left", "Left 1.png", "wall-left", "left brick", "левая стена", "слева"],
+  back: ["back", "BackWall", "wall_back", "backwall", "BGWall back", "backwall stone", "Задняя стена"],
+  left: ["left", "Left 1.png", "wall-left", "left brick", "leftwall_concrete.png", "левая стена", "слева"],
   right: ["right", "RIGHT_WALL", "Правая стена"],
   front: ["front", "front wall", "Передняя стена"],
   ignore: [
@@ -61,6 +61,7 @@ for (const [role, names] of Object.entries(EXPECTED)) {
 
 Deno.test("several sides in one wall name mean all walls", () => {
   assertEquals(guess("left right wall"), "walls");
+  assertEquals(guess("leftwall rightwall"), "walls");
 });
 
 Deno.test("splits camel case, digits and decomposed letters", () => {

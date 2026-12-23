@@ -3,7 +3,7 @@ import "../extension/js/box/words.js";
 import "../extension/js/box/names.js";
 import "../extension/js/box/roles.js";
 
-const { merge, resolve } = globalThis.Setsuna.roles;
+const { merge, resolve, update } = globalThis.Setsuna.roles;
 const layer = (id, role) => ({ id, name: `layer ${id}`, role });
 const ids = (surfaces) => Object.fromEntries(Object.entries(surfaces).map(([k, v]) => [k, v.id]));
 
@@ -45,4 +45,17 @@ Deno.test("added layers get a role from their name", () => {
 Deno.test("adding keeps listed layers and the roles they were given", () => {
   const listed = [{ ...read(1, "floor"), role: "ceiling" }];
   assertEquals(summary(merge(listed, [read(1, "floor"), read(2, "wall")])), [[1, "ceiling"], [2, "walls"]]);
+});
+
+Deno.test("adding a listed layer again brings its name and size up to date", () => {
+  const listed = [{ ...read(1, "floor"), role: "ceiling" }];
+  assertEquals(merge(listed, [{ id: 1, name: "tiles", width: 500, height: 400 }]), [
+    { id: 1, name: "tiles", width: 500, height: 400, role: "ceiling" },
+  ]);
+});
+
+Deno.test("updating keeps layers that were not read and adds none", () => {
+  const listed = [{ ...read(1, "floor"), role: "floor" }, { ...read(2, "wall"), role: "walls" }];
+  const updated = update(listed, [{ ...read(2, "wall"), width: 300 }, read(3, "ceiling")]);
+  assertEquals(updated, [listed[0], { ...listed[1], width: 300 }]);
 });

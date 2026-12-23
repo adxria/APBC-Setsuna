@@ -36,14 +36,13 @@
 
   // The scale at which one texture spans the height of a wall, or the width of
   // the floor and ceiling.
-  function baseScale(id, texture, size) {
-    const flat = id === "floor" || id === "ceiling";
-    return flat ? size.width / texture.width : size.height / texture.height;
+  function baseScale(surface, drawn, size) {
+    return surface.down === "Height" ? size.height / drawn.height : size.width / drawn.width;
   }
 
-  function tileOutput(surface, scale, texture, axis) {
-    const [even, odd] = axis === "x" ? [surface.across, surface.down] : [surface.down, surface.across];
-    const pixels = axis === "x" ? texture.width : texture.height;
+  // even and odd are the room dimensions to cover after an even and an odd number
+  // of quarter turns, pixels the length of one texture.
+  function tileOutput(scale, even, odd, pixels) {
     return [
       scale,
       TURNS,
@@ -52,11 +51,14 @@
     ].join("\n");
   }
 
-  // texture: { width, height }, the pixel size of the layer.
+  // texture: { width, height, aspect }, the pixel size of the layer and how wide
+  // its pixels are.
   // size: { width, height, depth }, the room as first built.
   function describe(id, texture, size) {
     const surface = SURFACES[id];
-    const scale = textureScale(baseScale(id, texture, size));
+    // The texture as it appears in the room, where pixels are square.
+    const drawn = { width: texture.width * texture.aspect, height: texture.height };
+    const scale = textureScale(baseScale(surface, drawn, size));
     const expressions = {
       position: `${ROOM}\n${surface.position};`,
       scale: `${scale}\n[s * 100, s * 100, s * 100];`,
@@ -69,14 +71,15 @@
         'var o = effect("Texture Offset")(1);',
         "var x = o[0] / s, y = o[1] / s;",
         "for (var i = 0; i < turns; i++) { var t = x; x = y; y = -t; }",
-        `[${texture.width / 2} + x, ${texture.height / 2} + y];`,
+        `[${texture.width / 2} + x / ${texture.aspect}, ${texture.height / 2} + y];`,
       ].join("\n"),
-      tileWidth: tileOutput(surface, scale, texture, "x"),
-      tileHeight: tileOutput(surface, scale, texture, "y"),
+      tileWidth: tileOutput(scale, surface.across, surface.down, drawn.width),
+      tileHeight: tileOutput(scale, surface.down, surface.across, drawn.height),
       mirror: 'effect("Mirror Repeats")(1);',
     };
     if (id === "front") {
-      // Steps aside when the camera looks at the room from outside.
+      // Steps aside when the camera looks at the room from outside. Without a
+      // camera layer, After Effects answers for its default camera.
       expressions.opacity = [
         "var room = thisLayer.parent;",
         "var eye = room.fromWorld(thisComp.activeCamera.toWorld([0, 0, 0]));",
@@ -86,5 +89,5 @@
     return { name: surface.name, rotation: surface.rotation, expressions };
   }
 
-  Setsuna.surfaces = { SURFACES, describe };
+  Setsuna.surfaces = { describe };
 })();

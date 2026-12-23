@@ -54,6 +54,9 @@ expressions, so projects open and render on computers without Setsuna.
 - With four walls, part of the depth lies behind the camera. The front wall
   hides itself when the camera is outside the room.
 - Precompose text and shape layers to use them as textures.
+- The composition needs square pixels. Textures may have any pixel aspect ratio.
+- The room is silent. If a texture has sound, it keeps playing from the original
+  layer.
 - After Effects cannot draw extremely large layers. A room 30,000 px deep with
   textures 1,672 px wide renders; one 40,000 px deep does not. Very small
   textures and texture scales reach the limit sooner.
