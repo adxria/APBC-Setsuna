@@ -15,11 +15,12 @@
 Turns flat texture layers into a 3D room with a camera, in one click. The room
 stays adjustable afterwards.
 
-1. Open a composition that contains your textures and choose **Read layers**.
-   Setsuna uses the selected layers, or all of them when no texture is selected.
-2. Check what each layer is for. Names such as `floor`, `wall_left`, `ceiling`,
-   `пол` or `левая стена` are recognized; anything else can be set by hand.
-   **All walls** puts one texture on every wall that has none of its own.
+1. Select your texture layers and choose **Add layers**. With no texture
+   selected, Setsuna adds the layers whose names it recognizes, such as `floor`,
+   `wall_left`, `ceiling`, `пол` or `левая стена`, and leaves the rest of the
+   composition alone. **×** takes a texture off the list.
+2. Check what each texture is for, and change it if the guess is wrong. **All
+   walls** puts one texture on every wall that has none of its own.
 3. Choose three walls (back, left, right) or four, which adds one behind the
    camera.
 4. Set the focal length. The room is sized so that its opening fills the frame;

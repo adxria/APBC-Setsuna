@@ -1,7 +1,7 @@
 // Box Builder: assign roles to texture layers, size the room, build it.
 (() => {
   const Setsuna = (globalThis.Setsuna ??= {});
-  const { host, names, roles, geometry, surfaces } = Setsuna;
+  const { host, roles, geometry, surfaces } = Setsuna;
   const SIZES = ["width", "height", "depth"];
   const $ = (id) => document.getElementById(id);
 
@@ -40,44 +40,80 @@
     );
     if (layers.length && !conflicts.length) {
       if (!Object.keys(found).length) notes.push("Choose what at least one layer is for.");
-      else if (missing.length) notes.push(`No texture for: ${list(missing)}. These will be left open.`);
+      else if (missing.length) notes.push(`Left open, without a texture: ${list(missing)}.`);
     }
     $("notes").textContent = notes.join(" ");
     $("build").disabled = !Object.keys(found).length || conflicts.length > 0;
   }
 
-  function showLayers() {
-    const items = layers.map((layer) => {
-      const item = document.createElement("li");
-      const label = document.createElement("label");
-      const name = document.createElement("span");
-      const select = document.createElement("select");
-      name.textContent = name.title = layer.name;
-      select.append(...roles.ROLES.map(({ id, label }) => new Option(label, id, false, id === layer.role)));
-      select.addEventListener("change", () => {
-        layer.role = select.value;
-        refresh();
-      });
-      label.append(name, select);
-      item.append(label);
-      return item;
-    });
-    $("layers").replaceChildren(...items);
+  function remove(layer) {
+    const index = layers.indexOf(layer);
+    layers = layers.filter((other) => other !== layer);
+    showLayers();
+    refresh();
+    say("");
+    // Keep the keyboard where it was.
+    const buttons = $("layers").querySelectorAll("button");
+    (buttons[Math.min(index, buttons.length - 1)] ?? $("add")).focus();
   }
 
-  async function read() {
-    const answer = await host.call("readLayers");
-    if (comp?.id !== answer.comp.id) edited.clear();
+  function clear() {
+    layers = [];
+    showLayers();
+    refresh();
+    say("");
+    $("add").focus();
+  }
+
+  function row(layer) {
+    const item = document.createElement("li");
+    const label = document.createElement("label");
+    const name = document.createElement("span");
+    const select = document.createElement("select");
+    const button = document.createElement("button");
+    name.textContent = name.title = layer.name;
+    select.append(...roles.ROLES.map(({ id, label }) => new Option(label, id, false, id === layer.role)));
+    select.addEventListener("change", () => {
+      layer.role = select.value;
+      refresh();
+    });
+    button.type = "button";
+    button.className = "remove";
+    button.textContent = "×";
+    button.title = "Remove from the list";
+    button.setAttribute("aria-label", `Remove ${layer.name} from the list`);
+    button.addEventListener("click", () => remove(layer));
+    label.append(name, select);
+    item.append(label, button);
+    return item;
+  }
+
+  function showLayers() {
+    $("layers").replaceChildren(...layers.map(row));
+    $("clear").hidden = !layers.length;
+  }
+
+  async function add() {
+    const answer = await host.call("readLayers", layers.map(({ id }) => id));
+    const merged = roles.merge(layers, answer);
+    const sameComp = comp?.id === answer.comp.id;
+    if (!merged.added && !sameComp) {
+      throw new Error(
+        `No layer in ${answer.comp.name} is named like a floor, wall or ceiling. Select your textures first.`,
+      );
+    }
+
+    if (!sameComp) edited.clear();
     comp = answer.comp;
+    layers = merged.layers;
     for (const id of [...SIZES, "match"]) $(id).disabled = false;
-    layers = answer.layers.map((layer) => ({ ...layer, role: names.guess(layer.name) }));
-    // Recognized layers first; otherwise in composition order.
-    layers.sort((a, b) => (a.role === "ignore") - (b.role === "ignore"));
-    $("source").textContent = `${answer.fromSelection ? "Selected layers" : "All layers"} in ${comp.name}`;
+    $("source").textContent = `From ${comp.name}`;
     showLayers();
     fillSizes();
     refresh();
-    say("");
+    if (merged.added) say("");
+    else if (answer.fromSelection) say("The selected layers are already in the list.");
+    else say("No other layer is named like a floor, wall or ceiling. Select the ones to add.");
   }
 
   async function build() {
@@ -117,7 +153,8 @@
   };
 
   function start() {
-    $("read").addEventListener("click", guard(read));
+    $("add").addEventListener("click", guard(add));
+    $("clear").addEventListener("click", clear);
     $("room").addEventListener("submit", guard(build));
     $("focal").addEventListener("input", fillSizes);
     for (const side of SIZES) $(side).addEventListener("input", () => edited.add(side));

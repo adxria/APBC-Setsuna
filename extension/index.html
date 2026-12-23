@@ -10,9 +10,12 @@
       <section>
         <header>
           <h2>Textures</h2>
-          <button type="button" id="read">Read layers</button>
+          <div class="buttons">
+            <button type="button" id="clear" title="Remove every texture from the list" hidden>Clear</button>
+            <button type="button" id="add">Add layers</button>
+          </div>
         </header>
-        <p id="source" class="hint">Select texture layers, or select nothing to use the whole composition.</p>
+        <p id="source" class="hint">Select your texture layers and add them. With nothing selected, layers named like a floor, wall or ceiling are added.</p>
         <ul id="layers"></ul>
       </section>
 

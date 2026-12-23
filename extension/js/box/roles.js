@@ -40,7 +40,23 @@
     return { surfaces, missing, conflicts };
   }
 
+  // Adds layers read from the composition to the ones already listed. Selected
+  // layers are always added; others only when their name says what they are for,
+  // so that a large composition does not flood the list.
+  function merge(listed, { fromSelection, kept, layers }) {
+    const current = listed.flatMap((layer) => {
+      const update = kept.find(({ id }) => id === layer.id);
+      return update ? [{ ...update, role: layer.role }] : [];
+    });
+    const known = new Set(current.map(({ id }) => id));
+    const added = layers
+      .filter(({ id }) => !known.has(id))
+      .map((layer) => ({ ...layer, role: Setsuna.names.guess(layer.name) }))
+      .filter(({ role }) => fromSelection || role !== "ignore");
+    return { layers: [...current, ...added], added: added.length };
+  }
+
   const label = (id) => ROLES.find((role) => role.id === id).label;
 
-  Setsuna.roles = { ROLES, resolve, label };
+  Setsuna.roles = { ROLES, resolve, merge, label };
 })();

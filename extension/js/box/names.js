@@ -18,13 +18,15 @@
     if (has("floor")) return "ignore";
 
     const sides = SIDES.filter(has);
-    const isWall = has("walls");
+    const isWall = has("walls") || has("wallMaterial");
     if (sides.length === 1) {
       // Without "wall" in the name, "left" could just as well be a left hand.
       const known = [...words[sides[0]], ...words.filler];
       if (isWall || parts.every((part) => known.includes(part))) return sides[0];
     }
-    return isWall ? "walls" : "ignore";
+    if (has("walls") || sides.length) return isWall ? "walls" : "ignore";
+    if (has("floorMaterial") !== has("wallMaterial")) return has("floorMaterial") ? "floor" : "walls";
+    return "ignore";
   }
 
   Setsuna.names = { split, guess };

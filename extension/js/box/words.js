@@ -4,20 +4,7 @@
   const Setsuna = (globalThis.Setsuna ??= {});
 
   Setsuna.words = {
-    floor: [
-      "floor",
-      "floors",
-      "flooring",
-      "ground",
-      "parquet",
-      "planks",
-      "пол",
-      "пола",
-      "полы",
-      "земля",
-      "паркет",
-      "доски",
-    ],
+    floor: ["floor", "floors", "flooring", "ground", "пол", "пола", "полы", "напольная", "напольный", "земля"],
     ceiling: [
       "ceiling",
       "ceilings",
@@ -25,6 +12,8 @@
       "потолок",
       "потолка",
       "потолки",
+      "потолочная",
+      "потолочный",
       "крыша",
     ],
     walls: [
@@ -38,24 +27,40 @@
       "стену",
       "стенка",
       "стенки",
+      "настенная",
+      "настенный",
       "обои",
       "обоев",
     ],
-    back: [
-      "back",
-      "rear",
-      "far",
-      "backwall",
-      "зад",
-      "задняя",
-      "задний",
-      "заднее",
-      "сзади",
-      "дальняя",
-    ],
+    back: ["back", "rear", "far", "backwall", "зад", "задняя", "задний", "заднее", "сзади", "дальняя"],
     left: ["left", "leftwall", "левая", "левый", "левое", "лево", "слева"],
     right: ["right", "rightwall", "правая", "правый", "правое", "право", "справа"],
     front: ["front", "frontwall", "передняя", "передний", "переднее", "перед", "спереди"],
+
+    // Materials. They only count when no word above says otherwise, so a
+    // "plank ceiling" is a ceiling.
+    floorMaterial: [
+      "plank",
+      "planks",
+      "floorboard",
+      "floorboards",
+      "boards",
+      "hardwood",
+      "parquet",
+      "laminate",
+      "linoleum",
+      "carpet",
+      "доска",
+      "доски",
+      "досок",
+      "половицы",
+      "паркет",
+      "ламинат",
+      "линолеум",
+      "ковер",
+      "ковролин",
+    ],
+    wallMaterial: ["brick", "bricks", "brickwork", "кирпич", "кирпичи", "кирпичная", "кирпичный"],
 
     // Say nothing about what the layer is.
     filler: [
