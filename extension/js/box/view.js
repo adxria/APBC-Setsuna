@@ -94,26 +94,21 @@
   }
 
   async function add() {
-    const answer = await host.call("readLayers", layers.map(({ id }) => id));
-    const merged = roles.merge(layers, answer);
-    const sameComp = comp?.id === answer.comp.id;
-    if (!merged.added && !sameComp) {
-      throw new Error(
-        `No layer in ${answer.comp.name} is named like a floor, wall or ceiling. Select your textures first.`,
-      );
+    const answer = await host.call("readSelection");
+    // The list belongs to one composition.
+    if (comp?.id !== answer.comp.id) {
+      layers = [];
+      edited.clear();
     }
-
-    if (!sameComp) edited.clear();
+    const before = layers.length;
     comp = answer.comp;
-    layers = merged.layers;
+    layers = roles.merge(layers, answer.layers);
     for (const id of [...SIZES, "match"]) $(id).disabled = false;
     $("source").textContent = `From ${comp.name}`;
     showLayers();
     fillSizes();
     refresh();
-    if (merged.added) say("");
-    else if (answer.fromSelection) say("The selected layers are already in the list.");
-    else say("No other layer is named like a floor, wall or ceiling. Select the ones to add.");
+    say(layers.length > before ? "" : "The selected layers are already in the list.");
   }
 
   async function build() {
@@ -131,6 +126,7 @@
       zoom,
       surfaces: Object.entries(found).map(([id, layer]) => ({
         layerId: layer.id,
+        layerName: layer.name,
         ...surfaces.describe(id, layer, size),
       })),
     });

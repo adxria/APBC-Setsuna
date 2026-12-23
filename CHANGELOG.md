@@ -10,8 +10,7 @@ All notable changes to this project are documented here. The format follows
 
 - Box Builder: builds a 3D room from flat texture layers, with a floor, a
   ceiling and three or four walls.
-- Texture list that takes the selected layers, or finds textures by name, and
-  lets you remove what doesn't belong.
+- Texture list filled from the selected layers, with a button to remove each.
 - Texture roles guessed from layer names in English and Russian, and changeable
   in the panel.
 - Room Controller with live, keyframable width, height, depth and texture scale.

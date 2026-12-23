@@ -19,35 +19,21 @@
             !layer.nullLayer && !layer.adjustmentLayer && !layer.guideLayer && !isSurface(layer);
     }
 
-    function texturesIn(layers) {
-        var found = [], i, layer;
-        for (i = 0; i < layers.length; i++) {
-            layer = layers[i];
+    S.commands.readSelection = function () {
+        var comp = activeComp(), selected = comp.selectedLayers, layers = [], i, layer;
+        if (selected.length === 0) { throw new S.Problem("Select your texture layers first."); }
+        for (i = 0; i < selected.length; i++) {
+            layer = selected[i];
             if (isTexture(layer)) {
-                found.push({ id: layer.id, name: layer.name, width: layer.width, height: layer.height });
+                layers.push({ id: layer.id, name: layer.name, width: layer.width, height: layer.height });
             }
         }
-        return found;
-    }
-
-    // The selected textures, or every texture in the composition when none is
-    // selected. listed holds the ids already in the panel; those that still exist
-    // come back as kept, with their current names.
-    S.commands.readLayers = function (listed) {
-        var comp = activeComp(), all = [], known = {}, kept = [], everything, selected, i;
-        for (i = 1; i <= comp.numLayers; i++) { all.push(comp.layer(i)); }
-        everything = texturesIn(all);
-        if (everything.length === 0) {
-            throw new S.Problem("This composition has no image, video or precomp layers. Precompose text and shape layers first.");
+        if (layers.length === 0) {
+            throw new S.Problem("None of the selected layers is an image, video or precomp. Precompose text and shape layers first.");
         }
-        for (i = 0; i < listed.length; i++) { known[listed[i]] = true; }
-        for (i = 0; i < everything.length; i++) { if (known[everything[i].id]) { kept.push(everything[i]); } }
-        selected = texturesIn(comp.selectedLayers);
         return {
             comp: { id: comp.id, name: comp.name, width: comp.width, height: comp.height },
-            fromSelection: selected.length > 0,
-            kept: kept,
-            layers: selected.length > 0 ? selected : everything
+            layers: layers
         };
     };
 
@@ -166,21 +152,21 @@
         for (i = 0; i < created.length; i++) { created[i].solo = soloed; }
     }
 
-    function findLayer(comp, id) {
+    function findLayer(comp, id, name) {
         var i;
         for (i = 1; i <= comp.numLayers; i++) {
             if (comp.layer(i).id === id) { return comp.layer(i); }
         }
-        throw new S.Problem("A texture in the list no longer exists. Choose Add layers to update the list.");
+        throw new S.Problem("\"" + name + "\" is no longer in this composition. Remove it from the list.");
     }
 
-    // args: { compId, size, center, camera, zoom, surfaces: [{ layerId, name, rotation, expressions }] }
+    // args: { compId, size, center, camera, zoom, surfaces: [{ layerId, layerName, name, rotation, expressions }] }
     S.commands.buildBox = function (args) {
         var comp = activeComp(), created = [], sources = [], names = [], controller, copy, top, wasLocked, i;
         if (comp.id !== args.compId) {
             throw new S.Problem("The textures are from another composition. Open it, or add layers from this one.");
         }
-        for (i = 0; i < args.surfaces.length; i++) { sources.push(findLayer(comp, args.surfaces[i].layerId)); }
+        for (i = 0; i < args.surfaces.length; i++) { sources.push(findLayer(comp, args.surfaces[i].layerId, args.surfaces[i].layerName)); }
 
         app.beginUndoGroup("Build Box");
         try {
