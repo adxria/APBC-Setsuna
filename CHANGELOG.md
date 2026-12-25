@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-25
 
 ### Added
 
@@ -34,4 +34,5 @@ All notable changes to this project are documented here. The format follows
 - Camera at a chosen focal length, parented to a null for animation.
 - Installer and uninstaller for Windows.
 
+[0.2.0]: https://github.com/adxria/APBC-Setsuna/releases/tag/v0.2.0
 [0.1.0]: https://github.com/adxria/APBC-Setsuna/releases/tag/v0.1.0
