@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Parallax: Blur was hardly visible with the Advanced 3D renderer. New scenes
+  blur as much as with Classic 3D. If you switch the renderer, the blur is matched
+  again when you move a slider in the panel.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

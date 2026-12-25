@@ -103,6 +103,11 @@ Deno.test("nothing moves until a slider is changed", () => {
   assertAlmostEquals(evaluate(lens.aperture, { value: 25 }), 0, 1e-6);
 });
 
+Deno.test("blur opens the lens as a part of its aperture, and never less than closed", () => {
+  const aperture = (blur) => evaluate(lens.aperture, { value: 460, sliders: { Blur: blur } });
+  assertEquals([-10, 0, 50, 100].map(aperture), [0, 0, 230, 460]);
+});
+
 Deno.test("the camera goes where the sliders say", () => {
   assert(position({ "Move Sideways": 50 })[0] > 0, "right");
   assert(position({ "Move Up": 50 })[1] < 0, "up");

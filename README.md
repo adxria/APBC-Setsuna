@@ -84,7 +84,9 @@ another time and change the slider again.
 - What was hidden is painted in at a lower resolution than the picture. It is
   meant for the edges that a move uncovers, so very large moves show it. They
   also show the mirrored edges.
-- **Blur** needs the Classic 3D or Advanced 3D renderer.
+- **Blur** needs the Classic 3D renderer, or Advanced 3D in After Effects 26.3 or
+  later. Its strength is matched to the renderer. If you switch, move any slider
+  in the panel to match it again.
 - Effects, masks, opacity and blending mode of the layer are not included.
   Precompose the layer to keep effects and masks. The frame at the current time
   is used, which also works for a frame of a video.

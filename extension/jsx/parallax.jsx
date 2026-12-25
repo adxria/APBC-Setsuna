@@ -121,6 +121,22 @@
         return layer;
     }
 
+    // Sets the aperture at full blur. With the same one, Advanced 3D blurs 11 times
+    // less than Classic 3D, measured in After Effects 26.3. The renderer may be
+    // switched at any time, and expressions cannot see it.
+    function matchLens(controller) {
+        var comp = controller.containingComp, layer, holder, i;
+        var full = comp.width * 0.24 * (comp.renderer === "ADBE Advanced 3d" ? 11 : 1);
+        function open(camera) { camera.property("ADBE Camera Options Group").property("ADBE Camera Aperture").setValue(full); }
+        for (i = 1; i <= comp.numLayers; i++) {
+            layer = comp.layer(i);
+            holder = layer instanceof CameraLayer ? layer.parent : null;
+            if (holder !== null && holder.parent !== null && holder.parent.id === controller.id) {
+                try { scene.unlocked(layer, open); } catch (e) {} // hidden with the Cinema 4D renderer
+            }
+        }
+    }
+
     function addCamera(comp, args, controller, created) {
         var holder = scene.addNull(comp, "Parallax Camera Null", [0, 0, 0], created);
         var transform = holder.property("ADBE Transform Group"), code = args.cameraExpressions, options;
@@ -138,6 +154,7 @@
             scene.setExpression(options.property("ADBE Camera Focus Distance"), args.lensExpressions.focus);
             scene.setExpression(options.property("ADBE Camera Aperture"), args.lensExpressions.aperture);
         } catch (e) {} // hidden with the Cinema 4D renderer, which cannot blur
+        matchLens(controller);
     }
 
     // args: { name, zoom, middle, extend, planes: [{ name, file, distance, scale, rotation }],
@@ -235,6 +252,7 @@
         app.beginUndoGroup(title);
         try {
             scene.unlocked(layer, change);
+            matchLens(layer);
         } finally {
             app.endUndoGroup();
         }

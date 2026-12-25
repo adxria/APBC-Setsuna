@@ -27,7 +27,6 @@
   const DOLLY_CLOSER = 0.2;
   const TILT = 8;
   const SHAKE = 0.02;
-  const APERTURE = 0.24;
 
   const round = (value) => Number(value.toFixed(4));
 
@@ -129,11 +128,11 @@
         zRotation: `${CAMERA_SLIDERS}\nvalue + slider("Tilt") * ${TILT};`,
       },
       // A dolly zoom changes the lens by as much as the camera moves, so that the
-      // foreground keeps its size.
+      // foreground keeps its size. The aperture itself is the one at full blur.
       lensExpressions: {
         zoom: `${LENS_SLIDERS}\nvalue * (zoom + dolly) / zoom;`,
         focus: `${LENS_SLIDERS}\nMath.max(1, zoom - closer + slider("Focus") * slider("Depth") * zoom * ${SPREAD});`,
-        aperture: `${LENS_SLIDERS}\nMath.max(0, slider("Blur")) * ${round(comp.width * APERTURE)};`,
+        aperture: `${LENS_SLIDERS}\nMath.max(0, slider("Blur")) * value;`,
       },
     };
   }
