@@ -6,7 +6,19 @@
     <link rel="stylesheet" href="css/panel.css">
   </head>
   <body>
-    <main id="box">
+    <main id="home">
+      <button type="button" class="tool" data-open="box">
+        <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 2h28v20H2zM10 8h12v8H10zM2 2l8 6M30 2l-8 6M2 22l8-6M30 22l-8-6" /></svg>
+        <span><strong>3D Box</strong> Build a room from flat textures</span>
+      </button>
+      <button type="button" class="tool" data-open="parallax">
+        <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M2 2h16v11M2 2v11h5M7 7h16v10M7 7v10h5M12 12h18v10H12z" /></svg>
+        <span><strong>Parallax</strong> Split a picture into planes at different depths</span>
+      </button>
+    </main>
+
+    <main id="box" hidden>
+      <nav><button type="button" class="back" data-open="home" title="All tools" aria-label="All tools">‹</button><h1>3D Box</h1></nav>
       <section>
         <header>
           <h2>Textures</h2>
@@ -38,11 +50,82 @@
       <footer>
         <p id="notes" class="hint"></p>
         <button type="submit" form="room" id="build" class="primary" disabled>Build box</button>
-        <p id="status" role="status"></p>
+        <p id="status" class="status" role="status"></p>
       </footer>
     </main>
 
+    <main id="parallax" hidden>
+      <nav><button type="button" class="back" data-open="home" title="All tools" aria-label="All tools">‹</button><h1>Parallax</h1></nav>
+
+      <section id="parallax-models" hidden>
+        <p>Parallax uses two AI models that run on this computer. They are downloaded once from Hugging Face (<span id="parallax-size"></span>); after that it works offline, and your pictures never leave the computer.</p>
+        <div class="buttons">
+          <button type="button" id="parallax-download" class="primary">Download models</button>
+          <button type="button" id="parallax-cancel" hidden>Cancel</button>
+        </div>
+      </section>
+
+      <div id="parallax-tool" class="stack" hidden>
+        <section>
+          <header>
+            <h2>Picture</h2>
+            <button type="button" id="parallax-pick">Use selected layer</button>
+          </header>
+          <p id="parallax-source" class="hint">Select a layer with a still picture in the composition.</p>
+        </section>
+
+        <form id="parallax-division" hidden>
+          <canvas id="parallax-preview" role="img" aria-label="The picture divided into planes, the farthest darkest"></canvas>
+          <div class="row">
+            <span id="planesLabel">Planes</span>
+            <div class="segments" role="radiogroup" aria-labelledby="planesLabel">
+              <label><input type="radio" name="planes" value="2"><span>2</span></label>
+              <label><input type="radio" name="planes" value="3" checked><span>3</span></label>
+              <label><input type="radio" name="planes" value="4"><span>4</span></label>
+              <label><input type="radio" name="planes" value="5"><span>5</span></label>
+            </div>
+          </div>
+          <div class="row" title="Drag the handles to change where one plane ends and the next begins">
+            <span>Far</span><div id="parallax-cuts" class="cuts"></div><span>Near</span>
+          </div>
+          <button type="button" id="parallax-auto" class="quiet" title="Find the borders between planes again">Automatic</button>
+        </form>
+        <button type="submit" form="parallax-division" id="parallax-build" class="primary" disabled>Build parallax</button>
+      </div>
+
+      <progress id="parallax-progress" max="1" value="0" hidden></progress>
+      <p id="parallax-status" class="status" role="status"></p>
+
+      <section id="camera-panel">
+        <h2>Camera and effects</h2>
+        <p id="camera-none" class="hint">Build a parallax, or open a composition that has one, to animate it here.</p>
+        <div id="camera-scene" class="stack" hidden>
+          <p id="camera-name" class="hint"></p>
+          <div class="segments wide" role="radiogroup" aria-label="How to animate">
+            <label title="Choose a ready-made move"><input type="radio" name="animate" value="preset" checked><span>Presets</span></label>
+            <label title="Set the sliders and keyframes yourself"><input type="radio" name="animate" value="own"><span>My own</span></label>
+          </div>
+          <div id="camera-ready" class="stack">
+            <div id="camera-presets" class="tiles"></div>
+            <div class="slider">
+              <label for="camera-strength">Strength</label>
+              <input id="camera-strength" type="range" min="10" max="200" step="5" value="100">
+              <output id="camera-strengthValue">100%</output>
+            </div>
+            <label class="check"><input id="camera-reverse" type="checkbox"> Play the move backwards</label>
+            <p class="hint">A preset puts keyframes on the sliders of the controller, in place of those that are there. Fine-tune them under My own or in the timeline.</p>
+          </div>
+          <div id="camera-own" class="stack" hidden>
+            <div id="camera-sliders" class="sliders"></div>
+            <p class="hint">Drag to change the scene. To animate, choose ◇ to set a keyframe, go to another time and drag again.</p>
+          </div>
+          <p id="camera-status" class="status" role="status"></p>
+        </div>
+      </section>
+    </main>
+
     <script src="js/host.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/scrub.js"></script>
     <script src="js/box/words.js"></script>
     <script src="js/box/names.js"></script>
@@ -50,6 +133,13 @@
     <script src="js/box/geometry.js"></script>
     <script src="js/box/surfaces.js"></script>
     <script src="js/box/view.js"></script>
+    <script src="js/parallax/planes.js"></script>
+    <script src="js/parallax/stage.js"></script>
+    <script src="js/parallax/controls.js"></script>
+    <script src="js/parallax/models.js"></script>
+    <script src="js/parallax/runner.js"></script>
+    <script src="js/parallax/camera.js"></script>
+    <script src="js/parallax/view.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

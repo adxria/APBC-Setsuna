@@ -1,9 +1,10 @@
-// Box Builder: assign roles to texture layers, size the room, build it.
+// 3D Box: assign roles to texture layers, size the room, build it.
 (() => {
   const Setsuna = (globalThis.Setsuna ??= {});
-  const { host, scrub, roles, geometry, surfaces } = Setsuna;
+  const { host, ui, scrub, roles, geometry, surfaces } = Setsuna;
   const SIZES = ["width", "height", "depth"];
   const $ = (id) => document.getElementById(id);
+  const { say, guard } = ui.attach($("box"), $("status"));
 
   let comp = null;
   let layers = [];
@@ -13,11 +14,6 @@
   const wallCount = () => Number(document.querySelector("[name=walls]:checked").value);
   const focalLength = () => $("focal").valueAsNumber;
   const framed = () => geometry.matchFrame(comp, focalLength(), wallCount());
-
-  function say(message, isError = false) {
-    $("status").textContent = message;
-    $("status").classList.toggle("error", isError);
-  }
 
   function fillSizes() {
     if (!comp || !(focalLength() > 0)) return;
@@ -143,21 +139,6 @@
     });
     say(`Built. Resize the room on ${built.controller}, in Effect Controls.`);
   }
-
-  // Runs one action at a time and shows what went wrong.
-  let busy = false;
-  const guard = (action) => async (event) => {
-    event.preventDefault();
-    if (busy) return;
-    busy = true;
-    try {
-      await action();
-    } catch (error) {
-      say(error.message, true);
-    } finally {
-      busy = false;
-    }
-  };
 
   function start() {
     $("add").addEventListener("click", guard(add));

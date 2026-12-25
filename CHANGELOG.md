@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Parallax: splits a still picture into 2 to 5 planes by depth, paints in what
+  was hidden behind them, and builds 3D layers with a camera.
+- Camera moves for Parallax: ready-made ones that become ordinary keyframes, and
+  sliders for position, dolly zoom, tilt, blur, focus and shake to animate by hand.
+- Start screen with a button for each tool.
+
+### Changed
+
+- Box Builder is now called 3D Box and has a screen of its own.
+- The uninstaller also removes the AI models that Parallax downloads.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added

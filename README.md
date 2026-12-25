@@ -8,7 +8,14 @@
 
 *Setsuna* (刹那) is Japanese for an instant, the shortest moment of time.
 
-## Box Builder
+The panel opens with a button for each tool:
+
+- **[3D Box](#3d-box)** builds a room from flat textures.
+- **[Parallax](#parallax)** splits a picture into planes at different depths.
+
+The tools are independent of each other.
+
+## 3D Box
 
 <img src="docs/panel.png" width="300" align="right" alt="The Setsuna panel with three textures assigned" />
 
@@ -61,6 +68,77 @@ expressions, so projects open and render on computers without Setsuna.
   textures 1,672 px wide renders; one 40,000 px deep does not. Very small
   textures and texture scales reach the limit sooner.
 
+## Parallax
+
+Turns one still picture into a scene with depth. It finds out what is near and
+what is far, cuts the picture into planes, paints in what was hidden behind each
+of them, and sets up a camera. Then choose a ready-made move or animate it
+yourself.
+
+The first time, choose **Download models**. Parallax uses two AI models (258 MB)
+that run on your computer. After the download it works offline, and pictures are
+never sent anywhere.
+
+1. Select a layer with a still picture and choose **Use selected layer**. The
+   preview shows the planes: the darker, the farther away.
+2. Choose how many planes you want, from 2 to 5. To change where one ends and the
+   next begins, drag the handles between **Far** and **Near**. **Automatic** goes
+   back to the borders that were found for you.
+3. Choose **Build parallax**. This takes about a minute. Keep After Effects in
+   front if you can: Windows slows it down to a third while you use another app.
+
+Nothing moves yet, and the picture looks as it did before. A single undo removes
+the whole scene, and your original layer stays in the composition, switched off.
+
+### Animating
+
+**Camera and effects** in the panel works on the scene in the open composition,
+also one you built earlier. If there are several, select a layer of the one you
+mean.
+
+**Presets** are ready-made moves: Slide, Rise, Push in, Pull out, Arc, Dolly zoom,
+Focus pull and Handheld. A preset puts ordinary keyframes on the sliders of the
+controller, from the first to the last frame of the scene, and replaces those
+that are there. **Strength** makes the move smaller or larger. **Still** takes
+the movement out again.
+
+**My own** has a slider for each part of the move. Drag it or type a number, and
+double-click it to reset it. To animate, choose **◇** to set a keyframe, go to
+another time and change the slider again.
+
+| Slider | What it does |
+| --- | --- |
+| **Move Sideways**, **Move Up**, **Move Closer** | Move the camera |
+| **Dolly Zoom** | Stretches the background while the foreground keeps its size |
+| **Tilt** | Leans the camera to one side |
+| **Keep Aim** | At 100 the camera keeps facing the middle of the scene, at 0 it looks straight ahead |
+| **Depth** | Distance between the planes |
+| **Blur**, **Focus** | Blur what is out of focus, and choose what is sharp: 0 is the foreground, 100 the background |
+| **Shake**, **Shake Speed** | Move the camera as if it were held by hand |
+
+### After building
+
+| Layer | What it does |
+| --- | --- |
+| **Parallax Controller** | The sliders of the panel, in Effect Controls, with their keyframes. **Extend Edges** mirrors the picture beyond the frame, so that no gap shows at the sides. |
+| **Parallax Camera Null** | Moves the camera. Animate it for anything the sliders cannot do; the sliders are added to it. |
+| **Foreground**, **Middle Ground**, **Background** | One picture each. **Distance** moves a plane nearer or farther without changing how it looks from the front. |
+
+### Good to know
+
+- The planes are PNG files in a **Setsuna Parallax** folder next to your project,
+  or in Documents if the project has not been saved yet. Keep them with the
+  project.
+- What was hidden is painted in at a lower resolution than the picture. It is
+  meant for the edges that a move uncovers, so very large moves show it. They
+  also show the mirrored edges.
+- **Blur** needs the Classic 3D or Advanced 3D renderer.
+- Effects, masks, opacity and blending mode of the layer are not included.
+  Precompose the layer to keep effects and masks. The frame at the current time
+  is used, which also works for a frame of a video.
+- The camera affects every 3D layer in the composition. For several scenes, give
+  each its own composition.
+
 ## Install
 
 Requires Windows and After Effects 2026. After Effects 2027 is allowed but has
@@ -74,7 +152,8 @@ not been tested.
 
 Setsuna is not signed by Adobe. The installer therefore asks to turn on Adobe's
 `PlayerDebugMode` setting, which lets **all** Adobe apps on your Windows account
-load unsigned extensions. To remove the panel, run `uninstall.cmd`.
+load unsigned extensions. To remove the panel and its AI models, run
+`uninstall.cmd`.
 
 ## Development
 
@@ -83,9 +162,11 @@ step.
 
 | Path | Contents |
 | --- | --- |
-| `extension/js/host.js` | The only file that talks to CEP |
-| `extension/js/box/` | Box Builder: name matching, roles, measurements, expressions and view |
-| `extension/jsx/` | ExtendScript that reads layers and builds the room |
+| `extension/js/host.js` | The only file that talks to CEP and the disk |
+| `extension/js/box/` | 3D Box: name matching, roles, measurements, expressions and view |
+| `extension/js/parallax/` | Parallax: dividing pictures, the engine that runs the models, expressions, camera moves and view |
+| `extension/jsx/` | ExtendScript: one file for each tool, and `scene.jsx` for what they share |
+| `extension/vendor/` | [ONNX Runtime Web](https://onnxruntime.ai) 1.18.0, unchanged |
 | `tests/` | Tests for everything that runs without After Effects |
 
 With [Deno](https://deno.com) installed:
@@ -98,4 +179,8 @@ To recognize more layer names, add words to `extension/js/box/words.js`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). ONNX Runtime Web is included under its own
+[MIT license](extension/vendor/onnxruntime/LICENSE). The models are downloaded
+from their publishers, both under Apache 2.0:
+[Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small)
+and [LaMa](https://huggingface.co/Carve/LaMa-ONNX).
